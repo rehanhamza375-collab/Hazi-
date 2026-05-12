@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hazi | Web Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&dist=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- Base & Reset --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #0b0c10;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* --- Dynamic Canvas Background --- */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1f1c18 0%, #0b0c10 100%);
+        }
+
+        /* --- Navigation --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(11, 12, 16, 0.6);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 107, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logo span {
+            color: #ff6b00;
+            text-shadow: 0 0 10px rgba(255, 107, 0, 0.6);
+        }
+
+        nav a {
+            color: #c5c6c7;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 35px;
+            transition: color 0.3s ease;
+            font-size: 15px;
+        }
+
+        nav a:hover {
+            color: #ff6b00;
+            text-shadow: 0 0 8px rgba(255, 107, 0, 0.4);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 8%;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 700px;
+            margin-top: 60px;
+        }
+
+        .greeting {
+            font-size: 20px;
+            color: #ff6b00;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: slideInDown 1s ease forwards 0.3s;
+        }
+
+        .hero-title {
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: slideInLeft 1s ease forwards 0.6s;
+        }
+
+        .hero-title span {
+            background: linear-gradient(90deg, #ff6b00, #ffae00, #ff2a00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: gradientGlow 4s linear infinite;
+        }
+
+        .hero-subtitle {
+            font-size: 22px;
+            color: #c5c6c7;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            opacity: 0;
+            animation: slideInUp 1s ease forwards 0.9s;
+        }
+
+        /* Animated Buttons */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 1.2s;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b00, #ffae00);
+            color: #0b0c10;
+            box-shadow: 0 5px 20px rgba(255, 107, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 0, 0.6);
+            color: #000;
+        }
+
+        .btn-secondary {
+            border: 2px solid #ff6b00;
+            color: #ff6b00;
+            background: transparent;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 107, 0, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 0, 0.2);
+        }
+
+        /* --- General Section Formatting --- */
+        section {
+            padding: 100px 8%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 40px;
+            font-weight: 800;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-title span {
+            color: #ff6b00;
+        }
+
+        /* --- About Section --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 60px;
+            align-items: center;
+            background: rgba(31, 40, 51, 0.4);
+            padding: 50px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+
+        .about-grid:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 0, 0.3);
+        }
+
+        .about-img-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(45deg, #ff6b00, #ff2a00);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 107, 0, 0.2);
+        }
+
+        .about-img-container i {
+            font-size: 120px;
+            color: #0b0c10;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .about-text h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .about-text p {
+            color: #c5c6c7;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        /* --- Services Section --- */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: rgba(31, 40, 51, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 30px;
+            border-radius: 15px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b00, #ffae00);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+            transform-origin: left;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 107, 0, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-card i {
+            font-size: 40px;
+            color: #ff6b00;
+            margin-bottom: 20px;
+            transition: transform 0.4s ease;
+        }
+
+        .service-card:hover i {
+            transform: scale(1.2);
+        }
+
+        .service-card h4 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .service-card p {
+            color: #c5c6c7;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* --- CTA / Order Section --- */
+        .order-section {
+            text-align: center;
+            background: linear-gradient(rgba(11, 12, 16, 0.8), rgba(11, 12, 16, 0.8)), url('#'); /* Blends beautifully with canvas */
+            position: relative;
+            border-top: 1px solid rgba(255, 107, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 107, 0, 0.1);
+        }
+
+        .order-box {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 107, 0, 0.05);
+            padding: 60px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 0, 0.2);
+            box-shadow: 0 0 40px rgba(255, 107, 0, 0.1);
+            animation: pulseGlow 4s infinite alternate;
+        }
+
+        .order-box h2 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .order-box p {
+            color: #c5c6c7;
+            font-size: 18px;
+            margin-bottom: 35px;
+        }
+
+        .email-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(11, 12, 16, 0.9);
+            padding: 15px 30px;
+            border-radius: 50px;
+            border: 2px solid #ff6b00;
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 30px;
+            word-break: break-all;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .email-display i {
+            color: #ff6b00;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #c5c6c7;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        footer span {
+            color: #ff6b00;
+            font-weight: 600;
+        }
+
+        /* --- Animations --- */
+        @keyframes slideInDown {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-50px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes gradientGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 30px rgba(255, 107, 0, 0.05); }
+            100% { box-shadow: 0 0 50px rgba(255, 107, 0, 0.2); }
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 991px) {
+            header { padding: 20px 5%; }
+            .hero { padding: 0 5%; }
+            section { padding: 80px 5%; }
+            .hero-title { font-size: 48px; }
+            .about-grid { grid-template-columns: 1fr; gap: 40px; padding: 30px; }
+            .about-img-container { height: 250px; }
+        }
+
+        @media (max-width: 600px) {
+            nav { display: none; /* Simplified for clean mobile landing */ }
+            .hero-title { font-size: 38px; }
+            .hero-subtitle { font-size: 18px; }
+            .btn-group { flex-direction: column; gap: 15px; }
+            .email-display { font-size: 15px; padding: 12px 20px; }
+            .order-box { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <header>
+        <a href="#" class="logo">hazi<span>.</span></a>
+        <nav>
+            <a href="#hero">Home</a>
+            <a href="#about">About Me</a>
+            <a href="#services">Services</a>
+            <a href="#order">Order Now</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="greeting">HELLO, WORLD!</div>
+            <h1 class="hero-title">My name is <span>Hazi</span></h1>
+            <p class="hero-subtitle">
+                I am a passionate web developer that creates premium, highly-engaging, and responsive websites to help businesses dominate the digital landscape.
+            </p>
+            <div class="btn-group">
+                <a href="#order" class="btn btn-primary"><i class="fa-solid fa-rocket"></i> Let's Build Together</a>
+                <a href="#about" class="btn btn-secondary">Learn More</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title">About <span>Me</span></h2>
+        <div class="about-grid">
+            <div class="about-img-container">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <div class="about-text">
+                <h3>Crafting Digital Experiences With High Impact</h3>
+                <p>
+                    I specialize in building lightning-fast, highly optimized web solutions tailored for scaling brands and modern enterprises. By blending crisp styling, dynamic CSS animations, and flawless JavaScript capabilities, I turn conceptual ideas into interactive masterpieces.
+                </p>
+                <p>
+                    Whether you need a high-conversion custom landing page, a stunning portfolio, or an immersive customer portal, I write clean, scalable code built to engage and convert your visitors from day one.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <h2 class="section-title">What I <span>Deliver</span></h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <i class="fa-solid fa-laptop-code"></i>
+                <h4>Custom Web Development</h4>
+                <p>Bespoke web pages coded entirely from scratch using HTML5, modern CSS3/Flexbox, and powerful JavaScript to fit your business workflows precisely.</p>
+            </div>
+            <div class="service-card">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <h4>Pixel-Perfect Responsiveness</h4>
+                <p>Every website I craft is optimized to look flawlessly responsive across all screen sizes—from ultrawide desktop monitors down to mobile viewports.</p>
+            </div>
+            <div class="service-card">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <h4>Dynamic UI & Animations</h4>
+                <p>Adding layers of aesthetic depth using advanced micro-interactions, seamless scroll-triggered features, and highly interactive graphical workflows.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="order-section" id="order">
+        <div class="order-box">
+            <h2>Ready to Elevate Your Brand?</h2>
+            <p>Let’s discuss your vision and launch a high-performing website for your business today.</p>
+            
+            <div class="email-display">
+                <i class="fa-solid fa-envelope"></i>
+                rehanhamza375@gmail.com
+            </div>
+
+            <div>
+                <a href="mailto:rehanhamza375@gmail.com" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i> Send Order Request
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 <span>Hazi</span>. Crafted with passion, HTML, CSS & JS.</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Resize Canvas to fit screen natively
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Particle System Setup
+        const particleCount = 120; // Optimum performance density
+        const particles = [];
+
+        class Particle {
+            constructor() {
+                this.reset();
+                // Randomize initial Y positions across the screen for immediate effect
+                this.y = Math.random() * canvas.height;
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100; // start slightly off-bottom
+                this.size = Math.random() * 3 + 1;
+                
+                // Sway parameters
+                this.speedY = -(Math.random() * 1.5 + 0.5); // float upwards
+                this.speedX = (Math.random() - 0.5) * 1.2;  // subtle horizontal sway
+                
+                // Color configuration: glowing shades of bright orange, deep orange, and vibrant gold
+                const colors = [
+                    'rgba(255, 107, 0, ', 
+                    'rgba(255, 174, 0, ', 
+                    'rgba(255, 42, 0, '
+                ];
+                this.colorBase = colors[Math.floor(Math.random() * colors.length)];
+                this.opacity = Math.random() * 0.6 + 0.2;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                // Slowly pulse size/opacity slightly
+                if (this.size > 0.2) this.size -= 0.005;
+
+                // Recycle if it leaves top bounds or shrinks out
+                if (this.y < -10 || this.x < -10 || this.x > canvas.width + 10 || this.size <= 0.2) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.colorBase + this.opacity + ')';
+                
+                // Apply visual glow
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = '#ff6b00';
+                
+                ctx.fill();
+                
+                // Reset shadow to prevent drawing overhead cascading
+                ctx.shadowBlur = 0; 
+            }
+        }
+
+        // Initialize internal array
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        // Animation Loop
+        function animate() {
+            // Clear trail smoothly
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
